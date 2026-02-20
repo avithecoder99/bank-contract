@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Bank Contract Clause Intelligence — Demo</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#0f1733;
+      --card:#121c3d;
+      --card2:#0f1733;
+      --text:#e8ecff;
+      --muted:#a9b2da;
+      --border:rgba(255,255,255,.10);
+      --border2:rgba(255,255,255,.16);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --accent:#7aa2ff;
+      --accent2:#8be9fd;
+      --good:#22c55e;
+      --warn:#fbbf24;
+      --bad:#ef4444;
+      --chip:#0b1433;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      --radius: 16px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(122,162,255,.20), transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, rgba(139,233,253,.16), transparent 60%),
+        radial-gradient(1000px 700px at 40% 90%, rgba(34,197,94,.10), transparent 60%),
+        var(--bg);
+      padding: 22px;
+    }
+
+    .container{ max-width: 1200px; margin: 0 auto; }
+
+    .header{
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:16px; margin-bottom: 18px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .title h1{
+      margin:0; font-size: 20px; letter-spacing:.2px;
+    }
+    .subtitle{
+      color:var(--muted);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .topActions{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+      align-items:center;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      .topActions{ justify-content:flex-start; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 14px;
+      overflow:hidden;
+    }
+    .cardHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom: 10px;
+    }
+    .cardHeader h2{
+      margin:0; font-size: 14px; letter-spacing:.2px;
+    }
+    .hint{ color:var(--muted); font-size:12px; }
+
+    label{ font-size:12px; color:var(--muted); }
+    input[type="text"], input[type="file"], select{
+      width:100%;
+      margin-top:6px;
+      padding:10px 10px;
+      background: rgba(11,20,51,.55);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      color: var(--text);
+      outline:none;
+    }
+    input::placeholder{ color: rgba(169,178,218,.65); }
+    select{ cursor:pointer; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .row > *{ flex:1; }
+    .row.tight > *{ flex:0 0 auto; }
+
+    .btn{
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border2);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      font-weight: 600;
+      letter-spacing:.1px;
+    }
+    .btn:hover{ background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.22); }
+    .btn:active{ transform: translateY(1px); }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(122,162,255,.35), rgba(139,233,253,.20));
+      border-color: rgba(122,162,255,.55);
+    }
+    .btn.primary:hover{
+      background: linear-gradient(135deg, rgba(122,162,255,.45), rgba(139,233,253,.25));
+    }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border2);
+      background: rgba(11,20,51,.55);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .dot{ width:8px; height:8px; border-radius:999px; background: var(--muted); }
+    .dot.ok{ background: var(--good); }
+    .dot.warn{ background: var(--warn); }
+    .dot.bad{ background: var(--bad); }
+
+    .monoBox{
+      margin-top:10px;
+      background: rgba(11,20,51,.55);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding:10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(232,236,255,.92);
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow:auto;
+    }
+
+    .sectionTitle{
+      margin: 18px 0 10px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sectionTitle h2{ margin:0; font-size: 14px; }
+    .sectionTitle .hint{ font-family: var(--mono); }
+
+    table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+      overflow:hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(11,20,51,.35);
+    }
+    thead th{
+      text-align:left;
+      font-size: 11px;
+      color: rgba(169,178,218,.95);
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      letter-spacing:.2px;
+      text-transform: uppercase;
+    }
+    tbody td{
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      vertical-align: top;
+    }
+    tbody tr:hover{ background: rgba(255,255,255,.03); }
+    tbody tr:last-child td{ border-bottom:none; }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border2);
+      background: rgba(255,255,255,.05);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .risk-LOW{ border-color: rgba(34,197,94,.55); background: rgba(34,197,94,.12); }
+    .risk-MEDIUM{ border-color: rgba(251,191,36,.55); background: rgba(251,191,36,.12); }
+    .risk-HIGH{ border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.12); }
+
+    .decision-PRESENT{ border-color: rgba(34,197,94,.55); }
+    .decision-PARTIAL{ border-color: rgba(251,191,36,.55); }
+    .decision-AMBIGUOUS{ border-color: rgba(139,233,253,.50); }
+    .decision-ABSENT{ border-color: rgba(239,68,68,.55); }
+
+    .clauseKey{ font-weight:800; font-family: var(--mono); font-size: 12px; }
+    .clauseName{ color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+    .evidenceCard{
+      border: 1px dashed rgba(255,255,255,.18);
+      background: rgba(255,255,255,.03);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .evidenceMeta{
+      display:flex; gap:10px; flex-wrap:wrap;
+      font-size: 11px; color: var(--muted);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+    }
+    .evidenceText{
+      font-size: 12px;
+      color: rgba(232,236,255,.92);
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    .linkBtn{
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border2);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      cursor:pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .twoCol{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 980px){
+      .twoCol{ grid-template-columns: 1fr; }
+    }
+
+    .divider{
+      height: 1px;
+      background: rgba(255,255,255,.08);
+      margin: 12px 0;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="title">
+      <h1>Bank Contract Clause Intelligence</h1>
+      <div class="subtitle">Offline demo: upload → parse → index (BM25 + FAISS) → clause-pack evaluation → evidence review</div>
+    </div>
+    <div class="topActions">
+      <span class="badge"><span class="dot" id="dotHealth"></span>health</span>
+      <button class="btn" id="btnHealthTop">Health Check</button>
+      <span class="badge">doc_id: <span id="docIdTop">(none)</span></span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Upload -->
+    <div class="card">
+      <div class="cardHeader">
+        <h2>1) Upload Contract</h2>
+        <span class="hint">PDF / DOCX (demo)</span>
+      </div>
+
+      <div class="twoCol">
+        <div>
+          <label>Contract file</label>
+          <input type="file" id="file" />
+        </div>
+        <div>
+          <label>Vendor</label>
+          <input type="text" id="vendor" placeholder="Vendor Inc." />
+        </div>
+      </div>
+
+      <div class="twoCol" style="margin-top:10px">
+        <div>
+          <label>Contract type</label>
+          <input type="text" id="ctype" placeholder="SaaS" />
+        </div>
+        <div>
+          <label>Jurisdiction</label>
+          <input type="text" id="jur" placeholder="NC" />
+        </div>
+      </div>
+
+      <div class="row tight" style="margin-top:12px">
+        <button class="btn primary" id="btnUpload">Upload</button>
+        <span class="badge">status: <span id="docStatus" style="color:var(--muted)">—</span></span>
+      </div>
+
+      <div class="monoBox" id="docInfo" style="display:none"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card">
+      <div class="cardHeader">
+        <h2>2) Pipeline Actions</h2>
+        <span class="hint">one-click or step-by-step</span>
+      </div>
+
+      <div class="row tight" style="gap:10px">
+        <button class="btn" id="btnProcess" disabled>Process</button>
+        <button class="btn" id="btnIndex" disabled>Index</button>
+        <button class="btn" id="btnRun" disabled>Run Pack</button>
+        <button class="btn primary" id="btnFull" disabled>Run Full Review</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>Clause pack</label>
+        <select id="packSelect"></select>
+      </div>
+
+      <div class="row tight" style="margin-top:12px; gap:10px">
+        <button class="btn" id="btnStatus" disabled>Check Status</button>
+        <button class="btn" id="btnToggleLogs">Toggle Logs</button>
+      </div>
+
+      <div class="monoBox" id="statusInfo" style="display:none"></div>
+      <div class="monoBox" id="runInfo" style="display:none"></div>
+
+      <div class="divider"></div>
+
+      <div class="cardHeader" style="margin:0 0 8px">
+        <h2>Upload Clause Pack</h2>
+        <span class="hint">YAML → auto-load into DB</span>
+      </div>
+
+      <div class="twoCol">
+        <div>
+          <label>Clause pack YAML</label>
+          <input type="file" id="packFile" accept=".yml,.yaml" />
+        </div>
+        <div class="row tight" style="align-items:end; justify-content:flex-start">
+          <button class="btn" id="btnUploadPack">Upload Pack</button>
+        </div>
+      </div>
+
+      <div class="monoBox" id="packUploadInfo" style="display:none"></div>
+
+      <div class="divider"></div>
+
+      <div class="cardHeader" style="margin:0 0 8px">
+        <h2>Infrastructure Health</h2>
+        <span class="hint">Postgres • OpenSearch • MinIO • Redis</span>
+      </div>
+
+      <div class="row tight">
+        <button class="btn" id="btnHealth">Health Check</button>
+      </div>
+      <div class="monoBox" id="healthInfo" style="display:none"></div>
+
+    </div>
+  </div>
+
+  <div class="sectionTitle">
+    <h2>3) Results</h2>
+    <span class="hint">decision + risk + confidence + evidence</span>
+  </div>
+
+  <div class="card" style="padding:0">
+    <div id="results" style="padding:14px"></div>
+  </div>
+
+  <!-- ✅ NEW: Metrics Dashboard -->
+  <div class="sectionTitle">
+    <h2>4) Monitoring Dashboard</h2>
+    <span class="hint">continuous metrics (proxy signals + performance)</span>
+  </div>
+
+  <div class="card">
+    <div class="row tight" style="gap:10px; margin-bottom:10px;">
+      <button class="btn" id="btnMetrics">Refresh Metrics</button>
+      <select id="metricsWindow" style="max-width:180px;">
+        <option value="24">Last 24h</option>
+        <option value="168">Last 7d</option>
+      </select>
+
+      <!-- ✅ NEW: Clear metrics mode + button -->
+      <select id="clearMode" style="max-width:220px;">
+        <option value="last_run">Clear: Last Run</option>
+        <option value="last_24h">Clear: Last 24 Hours</option>
+        <option value="all">Clear: All Metrics</option>
+      </select>
+      <button class="btn" id="btnClearMetrics">Clear Metrics</button>
+    </div>
+
+    <div id="metricsCards" class="twoCol"></div>
+    <div style="margin-top:12px" id="metricsTables"></div>
+  </div>
+
+</div>
+
+<script>
+const api = (path, opts={}) =>
+  fetch(path, opts).then(r => r.ok ? r.json() : r.text().then(t => { throw new Error(t); }));
+
+let currentDocId = null;
+let currentRunId = null;
+
+function setDoc(id) {
+  currentDocId = id;
+  document.getElementById("docIdTop").textContent = id || "(none)";
+
+  const enabled = !!id;
+  document.getElementById("btnProcess").disabled = !enabled;
+  document.getElementById("btnIndex").disabled = !enabled;
+  document.getElementById("btnRun").disabled = !enabled;
+  document.getElementById("btnFull").disabled = !enabled;
+  document.getElementById("btnStatus").disabled = !enabled;
+
+  if (!enabled) {
+    document.getElementById("docStatus").textContent = "—";
+    document.getElementById("results").innerHTML = "";
+    hideBox("statusInfo"); hideBox("runInfo"); hideBox("docInfo");
+  }
+}
+
+function showBox(id, text) {
+  const el = document.getElementById(id);
+  el.textContent = text || "";
+  el.style.display = "block";
+}
+function hideBox(id) {
+  const el = document.getElementById(id);
+  el.style.display = "none";
+  el.textContent = "";
+}
+function toggleBox(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === "none" || !el.style.display) ? "block" : "none";
+}
+
+function esc(s){
+  return (s ?? "").toString()
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function renderResults(data) {
+  const rows = data.results || [];
+  if (!rows.length) {
+    document.getElementById("results").innerHTML = "<div style='padding:12px;color:var(--muted)'>No results yet. Upload and run a clause pack.</div>";
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Clause</th>
+          <th style="width:12%">Decision</th>
+          <th style="width:10%">Risk</th>
+          <th style="width:10%">Confidence</th>
+          <th>Evidence (top)</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  for (const r of rows) {
+    const decisionCls = `decision-${esc(r.decision)}`;
+    const ev = (r.evidence && r.evidence.length) ? r.evidence[0] : null;
+    const clauseKey = esc(r.clause_key);
+    const clauseName = esc(r.clause_name);
+
+    html += `
+      <tr>
+        <td>
+          <div class="clauseKey">${clauseKey}</div>
+          <div class="clauseName">${clauseName}</div>
+        </td>
+        <td><span class="pill ${decisionCls}">${esc(r.decision)}</span></td>
+        <td><span class="pill risk-${esc(r.risk)}">${esc(r.risk)}</span></td>
+        <td style="font-family:var(--mono)">${Number(r.confidence ?? 0).toFixed(2)}</td>
+        <td>
+          ${ev ? `
+            <div class="evidenceCard">
+              <div class="evidenceMeta">
+                <span>page: ${esc(ev.page_num ?? "")}</span>
+                <span>section: ${esc(ev.section_path ?? "")}</span>
+              </div>
+              <div class="evidenceText">${esc(ev.text ?? "")}</div>
+            </div>
+          ` : `<span style="color:var(--muted)"><i>No evidence</i></span>`}
+
+          <button class="linkBtn" onclick="toggleEvidence('${clauseKey}')">Show all evidence</button>
+          <div id="ev_${clauseKey}" style="display:none"></div>
+        </td>
+      </tr>
+    `;
+  }
+
+  html += "</tbody></table>";
+  document.getElementById("results").innerHTML = html;
+  window.__lastResults = data;
+}
+
+function toggleEvidence(clauseKey) {
+  const data = window.__lastResults;
+  const r = (data.results || []).find(x => x.clause_key === clauseKey);
+  const div = document.getElementById("ev_" + clauseKey);
+  if (!r || !div) return;
+
+  if (div.style.display === "none") {
+    const evs = r.evidence || [];
+    let h = "<div class='evidenceCard' style='margin-top:10px'><div class='evidenceMeta'><span>all evidence</span></div><ol style='margin:0;padding-left:18px'>";
+    for (const e of evs) {
+      h += `<li style="margin:10px 0">
+        <div class="evidenceMeta">
+          <span>page: ${esc(e.page_num ?? "")}</span>
+          <span>section: ${esc(e.section_path ?? "")}</span>
+          <span>score: ${Number(e.score ?? 0).toFixed(2)}</span>
+        </div>
+        <div class="evidenceText">${esc(e.text ?? "")}</div>
+      </li>`;
+    }
+    h += "</ol></div>";
+    div.innerHTML = h;
+    div.style.display = "block";
+  } else {
+    div.style.display = "none";
+  }
+}
+
+async function loadPacks() {
+  const packs = await api("/api/packs");
+  const sel = document.getElementById("packSelect");
+  sel.innerHTML = "";
+  for (const p of packs) {
+    const opt = document.createElement("option");
+    opt.value = `${encodeURIComponent(p.name)}|${encodeURIComponent(p.version)}`;
+    opt.textContent = `${p.name} (${p.version})`;
+    sel.appendChild(opt);
+  }
+}
+
+loadPacks();
+
+function setHealthDot(ok){
+  const dot = document.getElementById("dotHealth");
+  dot.classList.remove("ok","warn","bad");
+  if (ok === true) dot.classList.add("ok");
+  else if (ok === false) dot.classList.add("bad");
+  else dot.classList.add("warn");
+}
+
+document.getElementById("btnUpload").onclick = async () => {
+  try {
+    const f = document.getElementById("file").files[0];
+    if (!f) { alert("Choose a file"); return; }
+
+    const fd = new FormData();
+    fd.append("file", f);
+    fd.append("vendor_name", document.getElementById("vendor").value || "");
+    fd.append("contract_type", document.getElementById("ctype").value || "");
+    fd.append("jurisdiction", document.getElementById("jur").value || "");
+
+    const res = await api("/api/upload", { method:"POST", body: fd });
+    document.getElementById("docStatus").textContent = (res.status || "UPLOADED");
+    showBox("docInfo", JSON.stringify(res, null, 2));
+    setDoc(res.doc_id);
+  } catch (e) {
+    alert("Upload failed: " + e.message);
+  }
+};
+
+document.getElementById("btnProcess").onclick = async () => {
+  try {
+    showBox("runInfo", "Processing...");
+    const res = await api(`/api/process/${currentDocId}`, { method:"POST" });
+    document.getElementById("docStatus").textContent = "PARSED";
+    showBox("runInfo", "Processed:\n" + JSON.stringify(res, null, 2));
+  } catch (e) {
+    alert("Process failed: " + e.message);
+  }
+};
+
+document.getElementById("btnIndex").onclick = async () => {
+  try {
+    showBox("runInfo", "Indexing...");
+    const res = await api(`/api/index/${currentDocId}`, { method:"POST" });
+    document.getElementById("docStatus").textContent = "INDEXED";
+    showBox("runInfo", "Indexed:\n" + JSON.stringify(res, null, 2));
+  } catch (e) {
+    alert("Index failed: " + e.message);
+  }
+};
+
+document.getElementById("btnRun").onclick = async () => {
+  try {
+    const val = document.getElementById("packSelect").value;
+    const [pn, pv] = val.split("|");
+
+    showBox("runInfo", "Running clause pack...");
+    const res = await api(`/api/run/${currentDocId}/${pn}/${pv}`, {
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body: "{}"
+    });
+
+    currentRunId = res.run_id;
+    showBox("runInfo", `Run completed. run_id=${currentRunId}`);
+    const runRes = await api(`/api/runs/${currentRunId}`);
+    renderResults(runRes);
+  } catch (e) {
+    alert("Run Pack failed: " + e.message);
+  }
+};
+
+document.getElementById("btnFull").onclick = async () => {
+  try {
+    const val = document.getElementById("packSelect").value;
+    const [pn, pv] = val.split("|");
+
+    showBox("runInfo", "Running full review (process → index → run)...");
+    const res = await api(`/api/pipeline/${currentDocId}/${pn}/${pv}`, {
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body: "{}"
+    });
+
+    currentRunId = res.run_id;
+    document.getElementById("docStatus").textContent = "INDEXED";
+    showBox("runInfo", `Full review completed. run_id=${currentRunId}`);
+    const runRes = await api(`/api/runs/${currentRunId}`);
+    renderResults(runRes);
+  } catch (e) {
+    alert("Run Full Review failed: " + e.message);
+  }
+};
+
+document.getElementById("btnStatus").onclick = async () => {
+  try {
+    const res = await api(`/api/status/${currentDocId}`);
+    showBox("statusInfo", JSON.stringify(res, null, 2));
+  } catch (e) {
+    alert("Status failed: " + e.message);
+  }
+};
+
+document.getElementById("btnToggleLogs").onclick = () => {
+  toggleBox("statusInfo");
+  toggleBox("runInfo");
+  toggleBox("docInfo");
+  toggleBox("packUploadInfo");
+  toggleBox("healthInfo");
+};
+
+document.getElementById("btnUploadPack").onclick = async () => {
+  try {
+    const f = document.getElementById("packFile").files[0];
+    if (!f) { alert("Choose a YAML (.yml/.yaml) clause pack file"); return; }
+
+    const fd = new FormData();
+    fd.append("file", f);
+
+    showBox("packUploadInfo", "Uploading pack...");
+    const res = await api("/api/packs/upload", { method:"POST", body: fd });
+    showBox("packUploadInfo", "Pack loaded:\n" + JSON.stringify(res, null, 2));
+    await loadPacks();
+  } catch (e) {
+    alert("Pack upload failed: " + e.message);
+  }
+};
+
+async function doHealth(){
+  try{
+    const res = await api("/api/health");
+    setHealthDot(res.ok);
+    showBox("healthInfo", JSON.stringify(res, null, 2));
+  }catch(e){
+    setHealthDot(false);
+    showBox("healthInfo", "Health check failed:\n" + e.message);
+  }
+}
+
+document.getElementById("btnHealth").onclick = doHealth;
+document.getElementById("btnHealthTop").onclick = doHealth;
+
+// ✅ Metrics dashboard renderer
+function metricCard(title, value, sub="") {
+  return `
+    <div class="evidenceCard">
+      <div class="evidenceMeta"><span>${esc(title)}</span></div>
+      <div style="font-size:20px;font-weight:800;margin:2px 0 6px">${esc(value)}</div>
+      <div style="color:var(--muted);font-size:12px">${esc(sub)}</div>
+    </div>
+  `;
+}
+
+function renderMetrics(m) {
+  const tp = m.throughput || {};
+  const apiS = m.api || {};
+  const rp = m.retrieval_proxies || {};
+
+  const cards = [];
+  cards.push(metricCard("Docs processed", String(tp.docs ?? 0), `window: ${m.window_hours}h`));
+  cards.push(metricCard("Runs executed", String(tp.runs ?? 0), `window: ${m.window_hours}h`));
+  cards.push(metricCard("Overall 5xx rate", ((apiS.overall_5xx_rate ?? 0)*100).toFixed(2) + "%", "errors / total requests"));
+  cards.push(metricCard("Evidence coverage (avg)", (rp.avg_evidence_coverage ?? 0).toFixed(2), "clauses with evidence / total"));
+  cards.push(metricCard("Ambiguity rate (avg)", (rp.avg_ambiguity_rate ?? 0).toFixed(2), "AMBIGUOUS / total clauses"));
+  cards.push(metricCard("Avg required failed", (rp.avg_required_failed ?? 0).toFixed(2), "required clauses not PRESENT"));
+  cards.push(metricCard("Avg HIGH not present", (rp.avg_high_not_present ?? 0).toFixed(2), "HIGH severity not PRESENT"));
+  cards.push(metricCard("Avg top1 score", (rp.avg_top1_score ?? 0).toFixed(2), "top evidence score"));
+
+  document.getElementById("metricsCards").innerHTML = cards.join("");
+
+  const lat = (apiS.latency_by_endpoint || {});
+  function latRow(k, o){
+    if(!o) return "";
+    return `<tr><td>${esc(k)}</td><td>${o.count}</td><td>${Number(o.p50_ms).toFixed(0)}</td><td>${Number(o.p95_ms).toFixed(0)}</td><td>${(Number(o.error_rate)*100).toFixed(2)}%</td></tr>`;
+  }
+
+  const latencyTable = `
+    <div class="evidenceCard">
+      <div class="evidenceMeta"><span>API Latency (ms)</span><span>p50 / p95</span></div>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Count</th><th>p50</th><th>p95</th><th>5xx rate</th></tr></thead>
+        <tbody>
+          ${latRow("upload", lat.upload)}
+          ${latRow("process", lat.process)}
+          ${latRow("index", lat.index)}
+          ${latRow("run_pack", lat.run_pack)}
+          ${latRow("pipeline", lat.pipeline)}
+          ${latRow("retrieve", lat.retrieve)}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const decisionRows = (m.decision_distribution || []).map(x =>
+    `<tr><td>${esc(x.decision)}</td><td>${x.count}</td></tr>`
+  ).join("");
+
+  const riskRows = (m.risk_distribution || []).map(x =>
+    `<tr><td>${esc(x.risk)}</td><td>${x.count}</td></tr>`
+  ).join("");
+
+  const failingRows = (m.top_failing_required_clauses || []).map(x =>
+    `<tr><td>${esc(x.clause_key)}</td><td>${x.count}</td></tr>`
+  ).join("");
+
+  const mixTables = `
+    <div class="twoCol" style="margin-top:12px">
+      <div class="evidenceCard">
+        <div class="evidenceMeta"><span>Decision mix</span></div>
+        <table><thead><tr><th>Decision</th><th>Count</th></tr></thead><tbody>${decisionRows}</tbody></table>
+      </div>
+      <div class="evidenceCard">
+        <div class="evidenceMeta"><span>Risk mix</span></div>
+        <table><thead><tr><th>Risk</th><th>Count</th></tr></thead><tbody>${riskRows}</tbody></table>
+      </div>
+    </div>
+    <div class="evidenceCard" style="margin-top:12px">
+      <div class="evidenceMeta"><span>Top failing required clauses</span></div>
+      <table><thead><tr><th>Clause key</th><th>Count</th></tr></thead><tbody>${failingRows}</tbody></table>
+    </div>
+  `;
+
+  document.getElementById("metricsTables").innerHTML = latencyTable + mixTables;
+}
+
+document.getElementById("btnMetrics").onclick = async () => {
+  try{
+    const hours = document.getElementById("metricsWindow").value;
+    const m = await api(`/api/metrics/summary?hours=${hours}`);
+    renderMetrics(m);
+  }catch(e){
+    alert("Metrics failed: " + e.message);
+  }
+};
+
+// ✅ NEW: clear metrics handler (3 options via dropdown)
+document.getElementById("btnClearMetrics").onclick = async () => {
+  try {
+    const mode = document.getElementById("clearMode").value;
+
+    const token = prompt(
+      "Enter metrics clear token (for demo safety):"
+    );
+    if (!token) return;
+
+    const res = await api(`/api/metrics/clear?mode=${encodeURIComponent(mode)}&token=${encodeURIComponent(token)}`, {
+      method: "POST"
+    });
+
+    alert("Metrics cleared: " + JSON.stringify(res, null, 2));
+
+    // Refresh dashboard after clearing
+    const hours = document.getElementById("metricsWindow").value;
+    const m = await api(`/api/metrics/summary?hours=${hours}`);
+    renderMetrics(m);
+  } catch (e) {
+    alert("Clear Metrics failed: " + e.message);
+  }
+};
+
+// initial health dot (optional; harmless if endpoint not ready yet)
+doHealth();
+</script>
+
+</body>
+</html>

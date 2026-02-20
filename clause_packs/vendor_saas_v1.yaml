@@ -1,0 +1,145 @@
+pack:
+  name: "Vendor SaaS"
+  version: "v1"
+  description: "Baseline bank-style SaaS/vendor contract clauses for procurement/legal review."
+
+clauses:
+  - key: "AUDIT_RIGHTS"
+    name: "Audit Rights"
+    required: true
+    severity: "HIGH"
+    hypothesis: "This contract grants the bank the right to audit the vendor’s compliance, controls, or records, including subcontractors, with reasonable notice."
+    config:
+      bm25_keywords:
+        - "audit"
+        - "inspect"
+        - "books and records"
+        - "compliance"
+        - "regulators"
+        - "subcontractors"
+      synonyms:
+        - "right to audit"
+        - "inspection rights"
+        - "audit of controls"
+      must_have_elements:
+        - "Bank audit/inspection rights"
+        - "Access to relevant records"
+        - "Covers subcontractors/third parties"
+        - "Reasonable notice and cooperation"
+
+  - key: "DATA_PRIVACY_SECURITY"
+    name: "Data Privacy & Security"
+    required: true
+    severity: "HIGH"
+    hypothesis: "This contract requires the vendor to protect bank data using reasonable security controls and comply with applicable privacy and security obligations."
+    config:
+      bm25_keywords:
+        - "confidential"
+        - "non-public"
+        - "data protection"
+        - "security"
+        - "encryption"
+        - "access controls"
+        - "privacy"
+      synonyms:
+        - "information security"
+        - "data safeguards"
+      must_have_elements:
+        - "Security obligations"
+        - "Data confidentiality"
+        - "Access control requirements"
+        - "Protection of sensitive data"
+
+  - key: "BREACH_NOTIFICATION"
+    name: "Breach Notification"
+    required: true
+    severity: "HIGH"
+    hypothesis: "This contract requires the vendor to notify the bank of a security incident or data breach within a defined timeframe."
+    config:
+      bm25_keywords:
+        - "breach"
+        - "security incident"
+        - "notify"
+        - "notification"
+        - "without undue delay"
+        - "within"
+      synonyms:
+        - "incident notification"
+        - "breach notice"
+      must_have_elements:
+        - "Breach/incident notification"
+        - "Defined notification timeline"
+        - "Investigation/cooperation language"
+
+  - key: "LIMITATION_OF_LIABILITY"
+    name: "Limitation of Liability"
+    required: true
+    severity: "MEDIUM"
+    hypothesis: "This contract contains a limitation of liability clause defining caps, exclusions, or limits on damages."
+    config:
+      bm25_keywords:
+        - "limitation of liability"
+        - "liability cap"
+        - "aggregate liability"
+        - "consequential damages"
+        - "indirect damages"
+      synonyms:
+        - "cap on liability"
+        - "limit of liability"
+      must_have_elements:
+        - "Liability cap language"
+        - "Exclusions (e.g., breach, fraud) if required by policy"
+
+  - key: "INDEMNIFICATION"
+    name: "Indemnification"
+    required: true
+    severity: "MEDIUM"
+    hypothesis: "This contract includes indemnification obligations where one party defends and holds the other harmless against specified claims."
+    config:
+      bm25_keywords:
+        - "indemnify"
+        - "hold harmless"
+        - "defend"
+        - "claims"
+        - "third-party"
+      synonyms:
+        - "defense and indemnity"
+        - "hold harmless"
+      must_have_elements:
+        - "Indemnification obligation"
+        - "Defense duty"
+        - "Third-party claim coverage"
+
+  - key: "TERMINATION_FOR_CONVENIENCE"
+    name: "Termination for Convenience"
+    required: true
+    severity: "MEDIUM"
+    hypothesis: "This contract allows the bank to terminate the agreement for convenience with a defined notice period."
+    config:
+      bm25_keywords:
+        - "terminate"
+        - "termination"
+        - "for convenience"
+        - "notice"
+      synonyms:
+        - "termination without cause"
+      must_have_elements:
+        - "Termination without cause"
+        - "Defined notice period"
+
+  - key: "GOVERNING_LAW"
+    name: "Governing Law"
+    required: true
+    severity: "LOW"
+    hypothesis: "This contract specifies governing law and jurisdiction for dispute resolution."
+    config:
+      bm25_keywords:
+        - "governing law"
+        - "jurisdiction"
+        - "venue"
+        - "courts"
+      synonyms:
+        - "choice of law"
+      must_have_elements:
+        - "Governing law stated"
+        - "Jurisdiction/venue stated"

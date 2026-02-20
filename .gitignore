@@ -1,0 +1,46 @@
+﻿# Virtual Environments
+.venv/
+venv/
+env/
+
+# HuggingFace Cache
+.hf_cache/
+**/.hf_cache/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment Files
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Data & Models (adjust if needed)
+models/
+checkpoints/
+data/
+embeddings/
+vector_store/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Build
+dist/
+build/
+
+# Temporary
+tmp/
+temp/
